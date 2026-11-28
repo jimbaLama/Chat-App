@@ -39,6 +39,7 @@
 
 .login-term {
     display: flex;
+    align-items: center;
     gap: 5px;
     font-size: 12px;
     color: #808080;
@@ -52,6 +53,8 @@
 .login-toggle {
     font-size: 13px;
     color: #5c5c5c;
+    display: flex;
+    gap: 5px;
 }
 .login-toggle span {
     font-weight: 500;
