@@ -1,20 +1,34 @@
 import "./Login.css";
 import assets from "../../assets/assets";
 import { useState } from "react";
-import { signup } from "../../config/firebase";
+import { signup, login } from "../../config/firebase";
 
 const Login = () => {
   const [currentState, setCurrentState] = useState("Sign Up");
+  const [userName, setUserName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const onSubmitHandler = (event) => {
+    event.preventDefault();
+    if (currentState === "Sign Up") {
+      signup(userName, email, password);
+    } else {
+      login(email, password);
+    }
+  };
 
   return (
     <div className="login">
       <img src={assets.logo_big} alt="" className="logo" />
 
-      <form action="" className="login-form">
+      <form onSubmit={onSubmitHandler} action="" className="login-form">
         <h2>{currentState}</h2>
 
         {currentState === "Sign Up" ? (
           <input
+            onChange={(e) => setUserName(e.target.value)}
+            value={userName}
             type="text"
             placeholder="username"
             className="form-input"
@@ -22,12 +36,16 @@ const Login = () => {
           />
         ) : null}
         <input
+          onChange={(e) => setEmail(e.target.value)}
+          value={email}
           type="email"
           placeholder="Email Address"
           className="form-input"
           required
         />
         <input
+          onChange={(e) => setPassword(e.target.value)}
+          value={password}
           type="password"
           placeholder="password"
           className="form-input"
