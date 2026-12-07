@@ -1,9 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import assets from "../../assets/assets";
 import "./ProfileUpdate.css";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../../config/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../config/firebase";
+import { useNavigate } from "react-router-dom";
 
 const ProfileUpdate = () => {
+  const navigate = useNavigate();
   const [image, setImage] = useState(false);
+  const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [uid, setUid] = useState("");
+  const [prevImage, setPrevimage] = useState("");
+
+  useEffect(() => {
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setUid(user.uid);
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.data().name) {
+          setName(docSnap.data().name);
+        }
+        if (docSnap.data().bio) {
+          setBio(docSnap.data().bio);
+        }
+        if (docSnap.data().avatar) {
+          setPrevimage(docSnap.data().avatar);
+        }
+      }
+      else {
+        navigate('/');
+      }
+    });
+  }, []);
   return (
     <div className="profile">
       <div className="profile-container">
@@ -23,8 +55,21 @@ const ProfileUpdate = () => {
             />
             upload profile image
           </label>
-          <input type="text" placeholder="Your Name" required name="" id="" />
-          <textarea placeholder="Write profile bio" required></textarea>
+          <input
+            onChange={(e) => setName(e.target.value)}
+            value={name}
+            type="text"
+            placeholder="Your Name"
+            required
+            name=""
+            id=""
+          />
+          <textarea
+            onChange={(e) => setBio(e.target.value)}
+            value={bio}
+            placeholder="Write profile bio"
+            required
+          ></textarea>
           <button type="submit">Save</button>
         </form>
         <img
